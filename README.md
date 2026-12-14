@@ -1,59 +1,60 @@
-# PortalInternal
+# portal-internal
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.11.
+The Exarep internal portal, where staff find, create, edit and delete customers through `api-customer`. Built with Angular 21 and ng-bootstrap. Staff sign in with OIDC (authorization code flow with PKCE).
 
-## Development server
+## Run it locally
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Start `api-customer` in dev mode first. That also starts the Keycloak the portal signs in against:
 
 ```bash
-ng generate component component-name
+cd ../api-customer && ./mvnw quarkus:dev
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Then, in this project:
 
 ```bash
-ng generate --help
+npm ci
+npm start
 ```
 
-## Building
+Open <http://localhost:4200> and sign in as one of the dev users from `api-customer`:
 
-To build the project run:
+| User  | Password | Can do                    |
+| :---  | :---     | :---                      |
+| alice | alice    | View and change customers |
+| bob   | bob      | View customers            |
+| carol | carol    | Nothing (no roles)        |
+
+`ng serve` proxies `/api` to <http://localhost:8080> (see `proxy.conf.json`), and the development environment points sign-in at <http://localhost:8180/realms/exarep>.
+
+## Test and build
 
 ```bash
-ng build
+npm test -- --watch=false
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The production build goes to `dist/portal-internal/browser`.
 
-## Running unit tests
+## Configuration
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Settings live in `src/environments`. `environment.development.ts` is used by `ng serve`, and `environment.ts` is used by production builds.
 
-```bash
-ng test
-```
+| Setting          | Description                                                                                 |
+| :---             | :---                                                                                        |
+| `customerApiUrl` | Base URL of `api-customer`. Leave empty when the API is served at `/api` on the same origin |
+| `oidc.authority` | OIDC issuer URL                                                                             |
+| `oidc.clientId`  | OIDC client ID. The portal is a public client, so there is no secret                        |
 
-## Running end-to-end tests
+The portal reads roles from the access token's `realm_access.roles`, `roles` or `groups` claim. `customer-read` shows customers and `customer-write` allows changes. Roles only decide what the portal shows: `api-customer` checks them on every request.
 
-For end-to-end (e2e) testing, run:
+## Pages
 
-```bash
-ng e2e
-```
+| Path                          | Page                                                         |
+| :---                          | :---                                                         |
+| `/customers`                  | List with type filter, name search and paging                |
+| `/customers/new?type=...`     | New individual or business (`type=INDIVIDUAL` or `BUSINESS`) |
+| `/customers/:customerId`      | Customer details, with edit and delete                       |
+| `/customers/:customerId/edit` | Edit a customer. The customer type can't change              |
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Every customer page requires sign-in. Visitors who aren't signed in are sent to the identity provider, then brought back to the page they asked for.

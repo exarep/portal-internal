@@ -1,0 +1,154 @@
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a routerLink="/customers">Customers</a></li>
+    @if (editing()) {
+      <li class="breadcrumb-item">
+        <a [routerLink]="['/customers', customerId()]">{{
+          original()?.displayName ?? customerId()
+        }}</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">Edit</li>
+    } @else {
+      <li class="breadcrumb-item active" aria-current="page">
+        New {{ labels[customerType()].toLowerCase() }}
+      </li>
+    }
+  </ol>
+</nav>
+
+<h1 class="h3 mb-3">
+  {{ editing() ? 'Edit ' + (original()?.displayName ?? 'customer') : 'New customer' }}
+</h1>
+
+@for (message of errors(); track message) {
+  <div class="alert alert-danger" role="alert">{{ message }}</div>
+}
+
+@if (loading()) {
+  <p class="text-body-secondary">Loading…</p>
+} @else {
+  <form class="card" novalidate (ngSubmit)="save()">
+    <div class="card-body">
+      <fieldset class="mb-4">
+        <legend class="form-label fs-6 fw-semibold">Customer type</legend>
+        <div class="btn-group" role="group" aria-label="Customer type">
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [class.active]="customerType() === 'INDIVIDUAL'"
+            [disabled]="editing()"
+            (click)="setType('INDIVIDUAL')"
+          >
+            Individual
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-primary"
+            [class.active]="customerType() === 'BUSINESS'"
+            [disabled]="editing()"
+            (click)="setType('BUSINESS')"
+          >
+            Business
+          </button>
+        </div>
+        @if (editing()) {
+          <div class="form-text">
+            The customer type cannot change after the customer is created.
+          </div>
+        }
+      </fieldset>
+
+      @if (customerType() === 'INDIVIDUAL') {
+        <div class="row g-3" [formGroup]="individual">
+          <div class="col-md-6">
+            <label for="firstName" class="form-label">First name</label>
+            <input
+              id="firstName"
+              class="form-control"
+              formControlName="firstName"
+              autocomplete="off"
+              [class.is-invalid]="invalid(individual.controls.firstName)"
+            />
+            <div class="invalid-feedback">First name is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="lastName" class="form-label">Last name</label>
+            <input
+              id="lastName"
+              class="form-control"
+              formControlName="lastName"
+              autocomplete="off"
+              [class.is-invalid]="invalid(individual.controls.lastName)"
+            />
+            <div class="invalid-feedback">Last name is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="dateOfBirth" class="form-label"
+              >Date of birth <span class="text-body-secondary">(optional)</span></label
+            >
+            <div class="input-group">
+              <input
+                id="dateOfBirth"
+                class="form-control"
+                placeholder="yyyy-mm-dd"
+                formControlName="dateOfBirth"
+                ngbDatepicker
+                #dob="ngbDatepicker"
+                [minDate]="minDate"
+                [maxDate]="maxDate"
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="dob.toggle()"
+                aria-label="Choose date"
+              >
+                📅
+              </button>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <div class="row g-3" [formGroup]="business">
+          <div class="col-md-6">
+            <label for="legalName" class="form-label">Legal name</label>
+            <input
+              id="legalName"
+              class="form-control"
+              formControlName="legalName"
+              autocomplete="off"
+              [class.is-invalid]="invalid(business.controls.legalName)"
+            />
+            <div class="invalid-feedback">Legal name is required.</div>
+          </div>
+          <div class="col-md-6">
+            <label for="dbaName" class="form-label"
+              >Doing business as <span class="text-body-secondary">(optional)</span></label
+            >
+            <input id="dbaName" class="form-control" formControlName="dbaName" autocomplete="off" />
+          </div>
+          <div class="col-md-6">
+            <label for="taxId" class="form-label"
+              >Tax ID (EIN) <span class="text-body-secondary">(optional)</span></label
+            >
+            <input
+              id="taxId"
+              class="form-control"
+              formControlName="taxId"
+              placeholder="12-3456789"
+              autocomplete="off"
+              [class.is-invalid]="invalid(business.controls.taxId)"
+            />
+            <div class="invalid-feedback">Use the form 12-3456789.</div>
+          </div>
+        </div>
+      }
+    </div>
+    <div class="card-footer d-flex justify-content-end gap-2">
+      <a class="btn btn-outline-secondary" [routerLink]="cancelLink()">Cancel</a>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : editing() ? 'Save changes' : 'Create customer' }}
+      </button>
+    </div>
+  </form>
+}

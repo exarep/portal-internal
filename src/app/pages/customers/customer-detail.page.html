@@ -1,0 +1,68 @@
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a routerLink="/customers">Customers</a></li>
+    <li class="breadcrumb-item active" aria-current="page">
+      {{ customer()?.displayName ?? customerId() }}
+    </li>
+  </ol>
+</nav>
+
+@for (message of errors(); track message) {
+  <div class="alert alert-danger" role="alert">{{ message }}</div>
+}
+
+@if (customer(); as customer) {
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">
+      {{ customer.displayName }}
+      <span
+        class="badge fs-6 align-middle"
+        [class]="customer.customerType === 'BUSINESS' ? 'text-bg-info' : 'text-bg-secondary'"
+      >
+        {{ labels[customer.customerType] }}
+      </span>
+    </h1>
+    @if (session.canWrite()) {
+      <div class="d-flex gap-2">
+        <a class="btn btn-primary" [routerLink]="['/customers', customer.customerId, 'edit']"
+          >Edit</a
+        >
+        <button type="button" class="btn btn-outline-danger" (click)="confirmDelete(customer)">
+          Delete
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <dl class="row mb-0">
+        <dt class="col-sm-3">Customer ID</dt>
+        <dd class="col-sm-9">{{ customer.customerId }}</dd>
+
+        @if (customer.customerType === 'INDIVIDUAL') {
+          <dt class="col-sm-3">First name</dt>
+          <dd class="col-sm-9">{{ customer.firstName }}</dd>
+          <dt class="col-sm-3">Last name</dt>
+          <dd class="col-sm-9">{{ customer.lastName }}</dd>
+          <dt class="col-sm-3">Date of birth</dt>
+          <dd class="col-sm-9">
+            {{ customer.dateOfBirth ? (customer.dateOfBirth | date: 'longDate') : '—' }}
+          </dd>
+        } @else {
+          <dt class="col-sm-3">Legal name</dt>
+          <dd class="col-sm-9">{{ customer.legalName }}</dd>
+          <dt class="col-sm-3">Doing business as</dt>
+          <dd class="col-sm-9">{{ customer.dbaName ?? '—' }}</dd>
+          <dt class="col-sm-3">Tax ID (EIN)</dt>
+          <dd class="col-sm-9">{{ customer.taxId ?? '—' }}</dd>
+        }
+
+        <dt class="col-sm-3">Created</dt>
+        <dd class="col-sm-9">{{ customer.createdAt | date: 'medium' }}</dd>
+        <dt class="col-sm-3">Last updated</dt>
+        <dd class="col-sm-9 mb-0">{{ customer.updatedAt | date: 'medium' }}</dd>
+      </dl>
+    </div>
+  </div>
+}

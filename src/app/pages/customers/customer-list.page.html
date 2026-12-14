@@ -1,0 +1,130 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+  <h1 class="h3 mb-0">Customers</h1>
+  @if (session.canWrite()) {
+    <div class="d-flex gap-2">
+      <a class="btn btn-primary" routerLink="/customers/new" [queryParams]="{ type: 'INDIVIDUAL' }"
+        >New individual</a
+      >
+      <a
+        class="btn btn-outline-primary"
+        routerLink="/customers/new"
+        [queryParams]="{ type: 'BUSINESS' }"
+        >New business</a
+      >
+    </div>
+  }
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <div class="btn-group" role="group" aria-label="Customer type">
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [class.active]="!state().type"
+      (click)="setType(undefined)"
+    >
+      All
+    </button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [class.active]="state().type === 'INDIVIDUAL'"
+      (click)="setType('INDIVIDUAL')"
+    >
+      Individuals
+    </button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [class.active]="state().type === 'BUSINESS'"
+      (click)="setType('BUSINESS')"
+    >
+      Businesses
+    </button>
+  </div>
+  <input
+    type="search"
+    class="form-control flex-grow-1"
+    style="max-width: 24rem"
+    placeholder="Search name"
+    aria-label="Search customers"
+    [formControl]="searchControl"
+  />
+</div>
+
+@for (message of errors(); track message) {
+  <div class="alert alert-danger" role="alert">{{ message }}</div>
+}
+
+<div class="table-responsive">
+  <table class="table table-hover align-middle">
+    <thead>
+      <tr>
+        <th scope="col">Name</th>
+        <th scope="col">Type</th>
+        <th scope="col">Details</th>
+        <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (customer of rows(); track customer.customerId) {
+        <tr>
+          <td>
+            <a [routerLink]="['/customers', customer.customerId]">{{ customer.displayName }}</a>
+          </td>
+          <td>
+            <span
+              class="badge"
+              [class]="customer.customerType === 'BUSINESS' ? 'text-bg-info' : 'text-bg-secondary'"
+            >
+              {{ labels[customer.customerType] }}
+            </span>
+          </td>
+          <td class="text-body-secondary small">{{ detail(customer) }}</td>
+          <td class="text-end text-nowrap">
+            @if (session.canWrite()) {
+              <a
+                class="btn btn-sm btn-outline-secondary me-1"
+                [routerLink]="['/customers', customer.customerId, 'edit']"
+              >
+                Edit
+              </a>
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+                (click)="confirmDelete(customer)"
+              >
+                Delete
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4" class="text-center text-body-secondary py-4">
+            {{ loading() ? 'Loading…' : 'No customers match.' }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (result(); as result) {
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <span class="text-body-secondary small"
+      >{{ result.total }} {{ result.total === 1 ? 'customer' : 'customers' }}</span
+    >
+    @if (result.total > pageSize) {
+      <ngb-pagination
+        [collectionSize]="result.total"
+        [pageSize]="pageSize"
+        [page]="state().page"
+        [maxSize]="7"
+        [boundaryLinks]="true"
+        (pageChange)="setPage($event)"
+        aria-label="Customer pages"
+      />
+    }
+  </div>
+}
