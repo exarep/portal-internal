@@ -46,6 +46,8 @@ Settings live in `src/environments`. `environment.development.ts` is used by `ng
 | `oidc.authority` | OIDC issuer URL                                                                             |
 | `oidc.clientId`  | OIDC client ID. The portal is a public client, so there is no secret                        |
 
+The portal asks for the `offline_access` scope, which most providers require before they issue a refresh token. In Keycloak, users get it through the realm's default roles.
+
 The portal reads roles from the access token's `realm_access.roles`, `roles` or `groups` claim. `customer-read` shows customers and `customer-write` allows changes. Roles only decide what the portal shows: `api-customer` checks them on every request.
 
 ## Pages
@@ -56,5 +58,6 @@ The portal reads roles from the access token's `realm_access.roles`, `roles` or 
 | `/customers/new?type=...`     | New individual or business (`type=INDIVIDUAL` or `BUSINESS`) |
 | `/customers/:customerId`      | Customer details, with edit and delete                       |
 | `/customers/:customerId/edit` | Edit a customer. The customer type can't change              |
+| `/callback`                   | Where the identity provider returns after sign-in            |
 
-Every customer page requires sign-in. Visitors who aren't signed in are sent to the identity provider, then brought back to the page they asked for.
+Every customer page requires sign-in. Visitors who aren't signed in are sent to the identity provider, then brought back to the page they asked for. The provider returns them to `/callback`, which has no sign-in guard, so the guard can't start a second sign-in while the first one completes. Register `<portal origin>/callback` as a redirect URI on the OIDC client.

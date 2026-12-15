@@ -19,7 +19,9 @@ export const appConfig: ApplicationConfig = {
       config: {
         authority: environment.oidc.authority,
         clientId: environment.oidc.clientId,
-        redirectUrl: window.location.origin,
+        // The callback route has no auth guard, so the guard can't start a second sign-in
+        // while checkAuth() is still exchanging the code.
+        redirectUrl: `${window.location.origin}/callback`,
         postLogoutRedirectUri: window.location.origin,
         scope: 'openid profile email offline_access',
         responseType: 'code',

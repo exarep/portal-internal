@@ -27,7 +27,8 @@
 @if (loading()) {
   <p class="text-body-secondary">Loading…</p>
 } @else {
-  <form class="card" novalidate (ngSubmit)="save()">
+  <!-- The form groups sit on inner elements, so this form has no forms directive and no ngSubmit. -->
+  <form class="card" novalidate (submit)="$event.preventDefault(); save()">
     <div class="card-body">
       <fieldset class="mb-4">
         <legend class="form-label fs-6 fw-semibold">Customer type</legend>

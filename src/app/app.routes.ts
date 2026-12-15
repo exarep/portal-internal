@@ -4,6 +4,11 @@ import { authGuard } from './guards/auth.guard';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'customers' },
   {
+    path: 'callback',
+    title: 'Signing in',
+    loadComponent: () => import('./pages/callback.page').then((m) => m.CallbackPage),
+  },
+  {
     path: 'customers',
     canActivate: [authGuard],
     children: [
