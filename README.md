@@ -1,6 +1,6 @@
 # portal-internal
 
-The Exarep internal portal, where staff find, create, edit and delete customers through `api-customer`. Built with Angular 21 and ng-bootstrap. Staff sign in with OIDC (authorization code flow with PKCE).
+The Exarep internal portal, where staff find, create, edit and delete customers through `api-customer`. Built with Angular 22 and ng-bootstrap. Staff sign in with OIDC (authorization code flow with PKCE).
 
 ## Run it locally
 

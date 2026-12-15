@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { OidcSecurityService } from 'angular-auth-oidc-client';
-import { map } from 'rxjs';
+import { map, of, switchMap } from 'rxjs';
 
 export const Roles = {
   CUSTOMER_READ: 'customer-read',
@@ -32,8 +32,8 @@ export class SessionService {
 
   private readonly claims = toSignal(
     this.oidc.isAuthenticated$.pipe(
-      map((result) =>
-        result.isAuthenticated ? (this.oidc.getPayloadFromAccessToken() as unknown) : undefined,
+      switchMap((result) =>
+        result.isAuthenticated ? this.oidc.getPayloadFromAccessToken() : of(undefined),
       ),
       map((payload) => (payload ?? {}) as TokenClaims),
     ),

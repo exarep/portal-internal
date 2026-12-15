@@ -12,7 +12,8 @@ function fakeOidc(authenticated: boolean, payload: object = {}) {
       allConfigsAuthenticated: [],
     }),
     checkAuth: vi.fn(() => of({ isAuthenticated: authenticated })),
-    getPayloadFromAccessToken: () => payload,
+    // Returns an Observable, like the real client.
+    getPayloadFromAccessToken: () => of(payload),
     logoff: vi.fn(() => of(null)),
   };
 }
